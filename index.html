@@ -172,8 +172,13 @@ function purge(id){
 }
 function exclude(id){const ex=exSet();ex.add(id);st.hist.push(JSON.stringify({s:st.sort,ex:st.ex}));st.ex=[...ex];purge(id);save();render()}
 
-function card(id,k){const x=S[id];return `<div class="side"><button class="pick" data-w="${k}"><span class="sw" style="background:${x.a.c}"></span><b>${esc(x.t)}</b><small>${esc(x.a.n)} · ${x.a.y}</small></button><div class="lis"><a href="https://duckduckgo.com/?q=%5C${q(x)}%20site%3Aopen.spotify.com">▶ Spotify</a><a href="https://duckduckgo.com/?q=%5C${q(x)}%20site%3Ayoutube.com">▶ YouTube</a></div><button class="ex" data-x="${id}">✕ Exclure ce son</button></div>`}
+function card(id,k){const x=S[id];return `<div class="side"><button class="pick" data-w="${k}"><span class="sw" style="background:${x.a.c}"></span><b>${esc(x.t)}</b><small>${esc(x.a.n)} · ${x.a.y}</small></button><div class="lis"><a href="https://duckduckgo.com/?q=%5C${q(x)}%20site%3Aopen.spotify.com">▶ Spotify</a><a href="${yt(x)}">▶ YouTube</a></div><button class="ex" data-x="${id}">✕ Exclure ce son</button></div>`}
 const q=x=>{let t=x.t;if(/^(\S( |$))+$/.test(t))t=t.replace(/ /g,'').replace(/\./g,' ');t=t.replace(/\s*\([^)]*\)/g,'').replace(/\s*\/\s*/g,' ');t=t.replace(/\S*\*+\S*/g,'').trim();const alb=x.a.n.replace(/\s*\(.*\)/,'');return encodeURIComponent('J. Cole '+t+' '+alb)};
+const UA=navigator.userAgent;
+const yt=x=>{const s=q(x),w='https://www.youtube.com/results?search_query='+s;
+  if(/Android/i.test(UA))return 'intent://www.youtube.com/results?search_query='+s+'#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url='+encodeURIComponent(w)+';end';
+  if(/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1))return w;
+  return 'https://duckduckgo.com/?q=%5C'+s+'%20site%3Ayoutube.com'};
 function renderDuel(){
   if(st.pick)return renderPick();
   const s=st.sort,box=$('duelBox');
@@ -209,7 +214,7 @@ function renderPick(){
   $('pinfo').textContent=`Sélection : ${p.i+1}/${n} · ${kept} gardés`;
   const id=p.l[p.i],x=S[id];
   box.innerHTML=`<div class="pk"><span class="sw" style="background:${x.a.c}"></span><b>${esc(x.t)}</b><small>${esc(x.a.n)} · ${x.a.y}</small>
-  <div class="lis"><a href="https://duckduckgo.com/?q=%5C${q(x)}%20site%3Aopen.spotify.com">▶ Spotify</a><a href="https://duckduckgo.com/?q=%5C${q(x)}%20site%3Ayoutube.com">▶ YouTube</a></div>
+  <div class="lis"><a href="https://duckduckgo.com/?q=%5C${q(x)}%20site%3Aopen.spotify.com">▶ Spotify</a><a href="${yt(x)}">▶ YouTube</a></div>
   <div class="pkb"><button id="pNo">✕ Virer</button><button class="primary" id="pYes">✓ Garder</button></div>
   <button id="pSkip" class="ex">Garder tout le reste et passer aux duels</button></div>`;
   $('pNo').onclick=()=>pick(0);$('pYes').onclick=()=>pick(1);
