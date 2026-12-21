@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J. Cole 1v1</title>
+<meta name="claude:search" content="Outil de classement des morceaux de J. Cole par duels un contre un. On choisit les albums et sons à inclure, on vote entre deux titres à chaque fois, et un tri par fusion produit un classement final complet. Style tournoi ou bracket musical, sombre avec accent orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2efe9,#121110);--ink:light-dark(#1a1816,#efebe4);--mut:light-dark(#6b655d,#9a948b);--card:light-dark(#fff,#1d1b19);--line:light-dark(#d9d4cb,#2e2b28);--acc:#ff5a1f;--acc2:light-dark(#1f3a5f,#8fb3e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:44px;padding:8px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#111;color:#f4efe6;border-bottom:4px solid var(--acc)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0;font-weight:900}
+h1 span{color:var(--acc)}
+.tabs{display:flex;gap:6px}
+.tabs button{background:transparent;color:#f4efe6;border-color:#444}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}
+</style>
+<header><div class="wrap"><h1>J. Cole <span>1v1</span></h1>
+<nav class="tabs"><button id="tSel" aria-pressed="true">Sons</button><button id="tDuel">Sélection / Duels</button><button id="tRank">Classement</button></nav></div></header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 16px}
+.primary{background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}
+.alb{border:1px solid var(--line);background:var(--card);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.alb summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none}
+.alb summary::-webkit-details-marker{display:none}
+.alb summary b{flex:1}
+.alb summary small{color:var(--mut)}
+.alb ul{list-style:none;margin:0;padding:0 14px 10px}
+.alb li label{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.off{color:var(--mut);text-decoration:line-through}
+.note{color:var(--mut);font-size:14px}
+</style>
+<main class="wrap">
+<section id="vSel" class="view on">
+<p class="note">Étape 1 : décoche ici ce que tu veux virer direct. Étape 2 : la sélection te passe chaque son un par un (garder / virer). Étape 3 : les duels.<br>Décoche ce que tu veux pas classer (skits, interludes…). Le tri se fait par fusion : ~n·log₂(n) duels max, sauvegarde auto sur ton appareil.</p>
+<div class="bar"><button class="primary" id="start">Lancer la sélection</button><button id="all">Tout cocher</button><button id="noSkit">Virer skits / interludes / intros</button><span class="note" id="cnt"></span></div>
+<div id="albums"></div>
+</section>
+
+<style>
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch;margin:18px 0}
+.vs{align-self:center;font-weight:900;font-size:22px;color:var(--acc)}
+.side{display:flex;flex-direction:column;gap:8px}
+.pick{flex:1;min-height:170px;padding:18px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;border-width:2px;transition:transform .1s,border-color .1s}
+.pick:hover{border-color:var(--acc);transform:translateY(-2px)}
+.pick b{font-size:clamp(20px,4.5vw,30px);line-height:1.1}
+.pick small{color:var(--mut)}
+.pick .sw{width:28px;height:6px;border-radius:3px}
+.ex{font-size:14px;color:var(--mut)}
+.pk{display:flex;flex-direction:column;gap:12px;max-width:520px;margin:18px auto;padding:22px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+.pk b{font-size:clamp(24px,6vw,36px);line-height:1.1}.pk small{color:var(--mut)}.pk .sw{width:36px;height:6px;border-radius:3px}
+.pkb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pkb button{min-height:56px;font-size:18px;font-weight:700}
+.lis{display:flex;gap:8px}.lis a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}.lis a:hover{border-color:var(--acc)}
+@media(max-width:600px){.duel{grid-template-columns:minmax(0,1fr)}.vs{justify-self:center}.pick{min-height:120px}}
+.done{text-align:center;padding:40px 0}
+</style>
+<section id="vDuel" class="view">
+<div class="prog"><i id="pg"></i></div>
+<p class="note" id="pinfo"></p>
+<div id="duelBox"></div>
+<div class="bar"><button id="undo">↶ Annuler</button><button id="reset">Recommencer</button><span class="note">Clavier : ← / →</span></div>
+</section>
+
+<style>
+ol.rank{list-style:none;padding:0;margin:0;counter-reset:r}
+ol.rank li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+ol.rank li::before{counter-increment:r;content:counter(r);font-weight:900;width:2.2em;text-align:right;color:var(--mut);flex:none}
+ol.rank li:nth-child(-n+3)::before{color:var(--acc);font-size:20px}
+ol.rank .t{flex:1}
+ol.rank small{color:var(--mut);display:block}
+ol.rank .sw{width:6px;align-self:stretch;border-radius:3px;flex:none}
+</style>
+<section id="vRank" class="view">
+<div class="bar"><button id="copy">Copier le classement</button><span class="note" id="rnote"></span></div>
+<ol class="rank" id="rank"></ol>
+</section>
+</main>
+
+<script>
+{
+const ALB=[
+{id:'cu',n:'The Come Up (mixtape)',y:2007,c:'#a0785a',t:['Intro','Simba',"I'm the Man",'School Daze','Dollar and a Dream','Throw It Up','Quote Me','College Boy','Split You Up','Plain (Skit)','The Come Up','Mighty Crazy','Dead Presidents',"Lil' Ghetto N****",'Homecoming','Carolina on My Mind','Can\'t Cry',"Goin' Off",'Rags to Riches (At the Beep)','Get It']},
+{id:'wu',n:'The Warm Up (mixtape)',y:2009,c:'#b8860b',t:['Intro (The Warm Up)','Welcome','Can I Live','Grown Simba','Just to Get By','Lights Please (The Warm Up)','Dead Presidents II','I Get Up','World Is Empty','Dreams','Royal Flush','Dollar and a Dream II','Water Break (Interlude)','Heartache','Get Away','Knock Knock','Ladies',"Til' Infinity",'The Badness','Hold It Down','Last Call','Losing My Balance']},
+{id:'fnl',n:'Friday Night Lights (mixtape)',y:2010,c:'#2b4f8a',t:['Friday Night Lights (Intro)','Too Deep for the Intro',"Before I'm Gone",'Back to the Topic (Freestyle)','You Got It','Villematic','Enchanted','Blow Up','Higher','In the Morning (FNL)','2Face','The Autograph','Best Friend','Cost Me a Lot','Premeditated Murder','Home for the Holidays','Love Me Not','See World','Farewell','Looking for Trouble']},
+{id:'cw',n:'Cole World: The Sideline Story (+ deluxe)',y:2011,c:'#c9a227',t:['Intro','Dollar and a Dream III',"Can't Get Enough",'Lights Please','Interlude','Sideline Story','Mr. Nice Watch','Cole World','In the Morning','Lost Ones',"Nobody's Perfect",'Never Told','Rise and Shine',"God's Gift",'Breakdown','Work Out',"Daddy's Little Girl",'Who Dat']},
+{id:'ty',n:'Truly Yours 1 & 2 (EPs)',y:2013,c:'#9c6b8e',t:['Can I Holla at Ya','Crunch Time','Rise Above','Tears for ODB','Stay (2009)','Cole Summer','Kenny Lofton','Chris Tucker','Head Bussa','Cousins','3 Wishes']},
+{id:'bs',n:'Born Sinner (+ deluxe)',y:2013,c:'#8b1e1e',t:['Villuminati','Kerney Sermon (Skit)','LAnd of the Snakes','Power Trip','Mo Money (Interlude)','Trouble','Runaway','She Knows','Rich N****z',"Where's Jermaine? (Skit)",'Forbidden Fruit','Chaining Day',"Ain't That Some Sh*t (Interlude)",'Crooked Smile','Let Nas Down','Born Sinner','Miss America','New York Times','Is She Gon Pop','N****z Know','Sparks Will Fly']},
+{id:'fhd',n:'2014 Forest Hills Drive (10 Year Anniversary)',y:2014,c:'#3d6b4a',t:['Intro','January 28th','Wet Dreamz',"03' Adolescence",'A Tale of 2 Citiez','Fire Squad','St. Tropez','G.O.M.D.','No Role Modelz','Hello','Apparently','Love Yourz','Note to Self','Home Soon','Die Together','Judgement Day','Winter Wonderland','Keep Heaven Dancing','Miles','Black Man in Hollywood','Obviously']},
+{id:'4yeo',n:'4 Your Eyez Only (10th Anniversary)',y:2016,c:'#4a5d73',t:['For Whom the Bell Tolls','Immortal','Deja Vu','Ville Mentality',"She's Mine Pt. 1",'Change','Neighbors',"Foldin Clothes","She's Mine Pt. 2",'4 Your Eyez Only','Javari','Live Long','False Prophets','Everybody Dies','Who Do You Love']},
+{id:'kod',n:'KOD',y:2018,c:'#6c3fa0',t:['Intro','KOD','Photograph','The Cut Off','ATM','Motiv8',"Kevin's Heart",'BRACKETS','Once an Addict (Interlude)','FRIENDS','Window Pain (Outro)','1985 (Intro to "The Fall Off")']},
+{id:'tos',n:'The Off-Season',y:2021,c:'#d4572a',t:['9 5 . s o u t h','a m a r i','m y . l i f e','a p p l y i n g . p r e s s u r e',"p u n c h i n ' . t h e . c l o c k","1 0 0 . m i l '",'p r i d e . i s . t h e . d e v i l','l e t . g o . m y . h a n d','i n t e r l u d e','t h e . c l i m b . b a c k','c l o s e','h u n g e r . o n . h i l l s i d e']},
+{id:'sg',n:'Singles & Lewis Street',y:'2017–2023',c:'#c0392b',t:['High for Hours','Album of the Year (Freestyle)','Middle Child','Snow on tha Bluff','Lion King on Ice','The Secret Recipe (avec Lil Yachty)']},
+{id:'mdl',n:'Might Delete Later',y:2024,c:'#7a7a7a',t:['Pi','Crocodile Tearz',"Ready '24","Huntin' Wabbitz",'H.Y.B.','Fever','Stickz N Stonez','Trae the Truth in Ibiza','Pricey','Stealth Mode','7 Minute Drill','Port Antonio']},
+{id:'bb',n:"Birthday Blizzard '26",y:2026,c:'#5aa0c8',t:['Bronx Zoo Freestyle','Golden Goose Freestyle','Winter Storm Freestyle','99 Build Freestyle']},
+{id:'fo',n:'The Fall-Off',y:2026,c:'#1f6f8b',t:['29 Intro','Two Six','Safety','Run a Train','Poor Thang','Legacy','Bunce Road Blues','Who TF Iz U','Drum n Bass','The Let Out','Bombs in the Ville / Hit the Gas','Lonely at the Top','39 Intro','The Fall-Off Is Inevitable','The Villest','Old Dog','Life Sentence','Only You','Man Up Above','I Love Her Again','What If','Quik Stop','And the Whole World Is the Ville','Ocean Way']}
+];
+const S={};ALB.forEach(a=>a.t.forEach((t,i)=>{S[a.id+'-'+i]={t,a}}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const $=i=>document.getElementById(i);
+const KEY='jcole1v1';
+let st={ex:[],sort:null,hist:[],view:'Sel'};
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(d){if(d&&d.ex)st=d;else{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ex)st=s}catch(e){}}st.hist=st.hist||[]}
+
+const exSet=()=>new Set(st.ex);
+function renderSel(){
+  const ex=exSet();let tot=0;
+  $('albums').innerHTML=ALB.map(a=>{
+    const ids=a.t.map((_,i)=>a.id+'-'+i),on=ids.filter(i=>!ex.has(i)).length;tot+=on;
+    return `<details class="alb"><summary><input type="checkbox" data-alb="${a.id}" ${on===ids.length?'checked':''} aria-label="Album entier"><span class="sw" style="width:10px;height:28px;border-radius:3px;background:${a.c}"></span><b>${esc(a.n)}</b><small>${on}/${ids.length}</small></summary><ul>${ids.map(i=>`<li><label><input type="checkbox" data-s="${i}" ${ex.has(i)?'':'checked'}><span class="${ex.has(i)?'off':''}">${esc(S[i].t)}</span></label></li>`).join('')}</ul></details>`}).join('');
+  ALB.forEach(a=>{const cb=document.querySelector(`[data-alb="${a.id}"]`),n=a.t.filter((_,i)=>!ex.has(a.id+'-'+i)).length;cb.indeterminate=n>0&&n<a.t.length});
+  $('cnt').textContent=tot+' sons sélectionnés · ~'+Math.max(0,Math.ceil(tot*Math.log2(Math.max(tot,1))-tot+1))+' duels max';
+}
+$('albums').addEventListener('click',e=>{const t=e.target;if(t.dataset.alb!==undefined&&t.matches('input'))e.stopPropagation()},true);
+$('albums').addEventListener('change',e=>{
+  const t=e.target,ex=exSet();
+  if(t.dataset.alb){const a=ALB.find(x=>x.id===t.dataset.alb);a.t.forEach((_,i)=>{const id=a.id+'-'+i;t.checked?ex.delete(id):ex.add(id)})}
+  else if(t.dataset.s){t.checked?ex.delete(t.dataset.s):ex.add(t.dataset.s);if(st.sort&&!t.checked)purge(t.dataset.s)}
+  const open=[...document.querySelectorAll('.alb')].map(d=>d.open);
+  st.ex=[...ex];save();renderSel();document.querySelectorAll('.alb').forEach((d,i)=>d.open=open[i]);
+});
+$('all').onclick=()=>{st.ex=[];save();renderSel()};
+$('noSkit').onclick=()=>{const ex=exSet();Object.keys(S).forEach(i=>{if(/skit|interlude|\((intro|outro)\)|^intro\b/i.test(S[i].t)){ex.add(i);if(st.sort)purge(i)}});st.ex=[...ex];save();renderSel()};
+
+// merge sort state
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function startSort(){
+  const ex=exSet(),ids=shuffle(Object.keys(S).filter(i=>!ex.has(i)));
+  if(ids.length<2)return;
+  const n=ids.length;
+  st.sort={q:ids.map(i=>[i]),m:null,done:0,est:Math.ceil(n*Math.log2(n)-n+1)};st.hist=[];step();
+}
+function step(){
+  const s=st.sort;
+  while(true){
+    if(s.m){const{a,b,o}=s.m;if(a.length&&b.length)return;s.q.push(o.concat(a,b));s.m=null}
+    s.q=s.q.filter(l=>l.length);
+    if(s.q.length<=1){s.final=s.q[0]||[];return}
+    const a=s.q.shift(),b=s.q.shift();s.m={a,b,o:[]};
+  }
+}
+function vote(w){
+  const s=st.sort;if(!s||!s.m)return;
+  st.hist.push(JSON.stringify({s,ex:st.ex}));if(st.hist.length>60)st.hist.shift();
+  const {a,b,o}=s.m;o.push(w===0?a.shift():b.shift());s.done++;step();save();render();
+}
+function purge(id){
+  const s=st.sort;if(!s)return;
+  s.q=s.q.map(l=>l.filter(x=>x!==id));
+  if(s.m)['a','b','o'].forEach(k=>s.m[k]=s.m[k].filter(x=>x!==id));
+  if(s.final)s.final=s.final.filter(x=>x!==id);
+  else step();
+}
+function exclude(id){const ex=exSet();ex.add(id);st.hist.push(JSON.stringify({s:st.sort,ex:st.ex}));st.ex=[...ex];purge(id);save();render()}
+
+function card(id,k){const x=S[id];return `<div class="side"><button class="pick" data-w="${k}"><span class="sw" style="background:${x.a.c}"></span><b>${esc(x.t)}</b><small>${esc(x.a.n)} · ${x.a.y}</small></button><div class="lis"><a href="https://duckduckgo.com/?q=%5C${q(x)}%20site%3Aopen.spotify.com">▶ Spotify</a><a href="https://duckduckgo.com/?q=%5C${q(x)}%20site%3Ayoutube.com">▶ YouTube</a></div><button class="ex" data-x="${id}">✕ Exclure ce son</button></div>`}
+const q=x=>{let t=x.t;if(/^(\S( |$))+$/.test(t))t=t.replace(/ /g,'').replace(/\./g,' ');t=t.replace(/\s*\([^)]*\)/g,'').replace(/\s*\/\s*/g,' ');t=t.replace(/\S*\*+\S*/g,'').trim();const alb=x.a.n.replace(/\s*\(.*\)/,'');return encodeURIComponent('J. Cole '+t+' '+alb)};
+function renderDuel(){
+  if(st.pick)return renderPick();
+  const s=st.sort,box=$('duelBox');
+  if(!s){box.innerHTML='<p class="done">Choisis tes sons dans l’onglet <b>Sons</b> puis lance les duels.</p>';$('pg').style.width='0';$('pinfo').textContent='';return}
+  const pct=s.final?100:Math.min(99,Math.round(s.done/Math.max(s.est,1)*100));
+  $('pg').style.width=pct+'%';
+  $('pinfo').textContent=`Duel ${s.done+(s.final?0:1)} · environ ${pct}% · max ~${s.est} duels`;
+  if(s.final){box.innerHTML=`<div class="done"><h2>Classement terminé</h2><button class="primary" id="goRank">Voir le classement</button></div>`;$('goRank').onclick=()=>show('Rank');return}
+  box.innerHTML=`<div class="duel">${card(s.m.a[0],0)}<div class="vs">VS</div>${card(s.m.b[0],1)}</div>`;
+}
+$('duelBox').addEventListener('click',e=>{const p=e.target.closest('[data-w]'),x=e.target.closest('[data-x]');if(p)vote(+p.dataset.w);else if(x)exclude(x.dataset.x)});
+$('undo').onclick=()=>{if(st.pick){unpick();return}if(!st.hist.length){if(st.lastPick){st.pick=st.lastPick;st.lastPick=null;st.sort=null;unpick()}return}const h=JSON.parse(st.hist.pop());if(h&&h.ex&&'s' in h){st.sort=h.s;st.ex=h.ex}else st.sort=h;save();render()};
+$('reset').onclick=()=>{if($('reset').dataset.c){delete $('reset').dataset.c;$('reset').textContent='Recommencer';st.sort=null;st.pick=null;st.lastPick=null;st.hist=[];save();show('Sel')}else{$('reset').dataset.c=1;$('reset').textContent='Sûr ? Re-clique'}};
+addEventListener('keydown',e=>{if(st.view!=='Duel')return;if(st.pick){if(e.key==='ArrowLeft')pick(0);if(e.key==='ArrowRight')pick(1);return}if(e.key==='ArrowLeft')vote(0);if(e.key==='ArrowRight')vote(1)});
+
+function rankList(){const s=st.sort;if(!s)return[];if(s.final)return s.final;return null}
+function renderRank(){
+  const r=rankList();
+  if(!r){$('rank').innerHTML='';$('rnote').textContent=st.sort?'Finis les duels pour débloquer le classement.':'Pas encore de duels.';return}
+  $('rnote').textContent=r.length+' sons classés';
+  $('rank').innerHTML=r.map(i=>`<li><span class="sw" style="background:${S[i].a.c}"></span><span class="t">${esc(S[i].t)}<small>${esc(S[i].a.n)}</small></span></li>`).join('');
+}
+$('copy').onclick=async()=>{const r=rankList()||[];try{await navigator.clipboard.writeText(r.map((i,k)=>`${k+1}. ${S[i].t} (${S[i].a.n})`).join('\n'));$('copy').textContent='Copié ✓'}catch(e){$('copy').textContent='Copie bloquée'}setTimeout(()=>$('copy').textContent='Copier le classement',1500)};
+
+function show(v){st.view=v;['Sel','Duel','Rank'].forEach(k=>{$('v'+k).classList.toggle('on',k===v);$('t'+k).setAttribute('aria-pressed',k===v)});save();render()}
+function render(){if(st.view==='Sel')renderSel();if(st.view==='Duel')renderDuel();if(st.view==='Rank')renderRank()}
+$('tSel').onclick=()=>show('Sel');$('tDuel').onclick=()=>show('Duel');$('tRank').onclick=()=>show('Rank');
+$('start').onclick=()=>{const ex=exSet(),l=Object.keys(S).filter(i=>!ex.has(i));if(l.length<2){$('cnt').textContent='Coche au moins 2 sons.';return}st.sort=null;st.hist=[];st.lastPick=null;st.pick={l,i:0,d:[]};save();show('Duel')};
+function renderPick(){
+  const p=st.pick,box=$('duelBox'),n=p.l.length;
+  $('pg').style.width=Math.round(p.i/n*100)+'%';
+  const kept=p.d.filter(x=>x).length;
+  $('pinfo').textContent=`Sélection : ${p.i+1}/${n} · ${kept} gardés`;
+  const id=p.l[p.i],x=S[id];
+  box.innerHTML=`<div class="pk"><span class="sw" style="background:${x.a.c}"></span><b>${esc(x.t)}</b><small>${esc(x.a.n)} · ${x.a.y}</small>
+  <div class="lis"><a href="https://duckduckgo.com/?q=%5C${q(x)}%20site%3Aopen.spotify.com">▶ Spotify</a><a href="https://duckduckgo.com/?q=%5C${q(x)}%20site%3Ayoutube.com">▶ YouTube</a></div>
+  <div class="pkb"><button id="pNo">✕ Virer</button><button class="primary" id="pYes">✓ Garder</button></div>
+  <button id="pSkip" class="ex">Garder tout le reste et passer aux duels</button></div>`;
+  $('pNo').onclick=()=>pick(0);$('pYes').onclick=()=>pick(1);
+  $('pSkip').onclick=()=>{while(st.pick&&st.pick.i<st.pick.l.length)pickRaw(1);endPick()};
+}
+function pickRaw(k){const p=st.pick,id=p.l[p.i];p.d.push(k);if(!k){const ex=exSet();ex.add(id);st.ex=[...ex]}p.i++}
+function pick(k){pickRaw(k);if(st.pick.i>=st.pick.l.length)endPick();else{save();render()}}
+function endPick(){st.lastPick=st.pick;st.pick=null;startSort();save();render()}
+function unpick(){const p=st.pick;if(!p||!p.i)return false;p.i--;const k=p.d.pop(),id=p.l[p.i];if(!k)st.ex=st.ex.filter(x=>x!==id);save();render();return true}
+
+function boot(d){load(d);show(st.view||'Sel')}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
