@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chakobsa</title>
+<meta name="claude:search" content="Appli d'apprentissage du chakobsa, la langue des Fremen de Dune, sous forme de leçons courtes à la manière des applis de langues. On suit un parcours d'unités, on répond à des QCM, des associations de paires et des mots à écrire, avec des gouttes d'eau comme vies, de l'XP et une série de jours. Ambiance désert d'Arrakis, dunes et deux lunes, sable et bleu de l'épice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Work+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1dcb4,#140d20);--ink:light-dark(#2a1a10,#f3e6cf);--mut:light-dark(#7a5c3e,#a8977f);--card:light-dark(#fbf0dc,#211830);--line:light-dark(#dcc095,#3a2d4a);--acc:light-dark(#1f78d1,#4aa3ff);--spice:#d9822b;--bad:light-dark(#b23a1f,#ff7a5c);--d1:light-dark(#d7924a,#2b1b3d);--d2:light-dark(#e6b06e,#22163a);--good:light-dark(#1f78d1,#4aa3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.term{font-family:Marcellus,Georgia,serif;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:14px;border:2px solid var(--line);background:var(--card);min-height:48px;padding:8px 16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{cursor:default;opacity:.5}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+header{position:relative;color:#f6e7c8;background:linear-gradient(light-dark(#e07b39,#1b1035),light-dark(#f2b061,#3b2350));overflow:hidden}
+header svg.sky{position:absolute;inset:0;width:100%;height:100%}
+header .wrap{position:relative;padding-top:18px;padding-bottom:70px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+header p{margin:2px 0 0;font-size:15px;opacity:.9}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(20,10,30,.35);border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px}
+.chip svg{width:18px;height:18px}
+.goal{height:6px;width:90px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden}.goal i{display:block;height:100%;background:#ffd27a}
+nav.tabs{display:flex;gap:8px;margin:14px 0 4px}
+nav.tabs button{flex:1}
+nav.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800}
+
+/* path */
+.unit{margin:26px 0 8px;border-radius:18px;padding:16px 18px;color:#fff6e6;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.unit h2{margin:0;font-size:24px;line-height:1.1}.unit small{display:block;opacity:.9;font-size:14px}
+.unit .cnt{font-weight:800;font-size:14px;white-space:nowrap}
+.nodes{display:flex;flex-direction:column;align-items:center;gap:18px;padding:14px 0}
+.node{width:76px;height:70px;border-radius:50%;border:0;border-bottom:7px solid rgba(0,0,0,.28);color:#fff;font:800 24px/1 "Work Sans",sans-serif;display:grid;place-items:center;position:relative;transition:transform .1s}
+.node:active{transform:translateY(3px)}
+.node.lock{background:var(--line)!important;color:var(--mut)}
+.node.done::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid #f0b43c}
+.node.cur{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.node svg{width:30px;height:30px}
+.nlab{font-size:13px;color:var(--mut);margin-top:-12px;text-align:center}
+.side{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.side button{flex:1}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800;border-bottom:5px solid rgba(0,0,0,.25)}
+.note{color:var(--mut);font-size:14px}
+
+/* lexique */
+.lex{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:14px 0}
+.lex div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.lex b{font-family:Marcellus,serif;font-weight:400;font-size:20px;display:block}
+.lex small{color:var(--mut)}
+.str{display:flex;gap:3px;margin-top:6px}.str i{flex:1;height:5px;border-radius:3px;background:var(--line)}.str i.on{background:var(--spice)}
+input.search{width:100%;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+
+/* lesson */
+.les{min-height:100dvh;display:flex;flex-direction:column}
+.ltop{display:flex;align-items:center;gap:12px;padding:14px 0}
+.ltop .x{min-height:44px;width:44px;padding:0;border:0;background:none;font-size:26px;color:var(--mut)}
+.bar{flex:1;height:16px;background:var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--spice);border-radius:8px;transition:width .3s}
+.drops{display:flex;align-items:center;gap:4px;font-weight:800;color:var(--acc)}.drops svg{width:22px;height:22px}
+.q{flex:1;padding:10px 0 20px}
+.q h3{font-family:"Work Sans",sans-serif;font-weight:800;font-size:clamp(20px,4.5vw,26px);margin:8px 0 18px;line-height:1.2}
+.term{font-size:clamp(34px,8vw,52px);line-height:1.05;margin:6px 0;color:var(--acc)}
+.newcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px}
+.newcard .tag{display:inline-block;background:var(--spice);color:#fff;border-radius:8px;padding:2px 10px;font-weight:800;font-size:13px}
+.newcard .mean{font-size:22px;font-weight:800;margin:4px 0 8px}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;font-size:18px;border-bottom-width:5px;display:flex;gap:12px;align-items:center;min-height:58px}
+.opts button .k{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:2px solid var(--line);font-size:14px;color:var(--mut);flex:none}
+.opts button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 22%,var(--card))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.opts .t{font-family:Marcellus,serif;font-size:22px}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pairs div{display:grid;gap:10px;align-content:start}
+.pairs button{font-size:16px;border-bottom-width:5px;min-height:58px}
+.pairs button.t{font-family:Marcellus,serif;font-size:20px}
+.pairs button[aria-pressed=true]{border-color:var(--acc)}
+.pairs button.ok{opacity:.35;border-color:var(--good)}
+.pairs button.no{border-color:var(--bad);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.type input{width:100%;font:inherit;font-size:20px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.foot{position:sticky;bottom:0;margin:0 -16px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line)}
+.foot.ok{background:color-mix(in srgb,var(--good) 18%,var(--bg));border-color:var(--good)}
+.foot.ko{background:color-mix(in srgb,var(--bad) 16%,var(--bg));border-color:var(--bad)}
+.foot .fb{font-weight:800;font-size:19px;margin-bottom:8px}
+.foot.ok .fb{color:var(--good)}.foot.ko .fb{color:var(--bad)}
+.foot .fb small{display:block;font-weight:400;font-size:15px;color:var(--ink)}
+.foot button{width:100%;min-height:54px;font-size:18px}
+.foot.ko .primary{background:var(--bad);border-color:var(--bad)}
+.end{text-align:center;padding:40px 0}
+.end h2{font-size:clamp(30px,6vw,44px);margin:10px 0}
+.big{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.big div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 20px;min-width:120px}
+.big b{display:block;font-size:30px;color:var(--spice)}
+footer{padding:30px 0 40px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const U=[
+{t:'Les bases',s:'Films · saluer, remercier, répondre',src:'film',c:'#c9822f',w:[
+['Sa fadla','Salut','Pour dire bonjour.'],
+['Saya lehiiz','Au revoir','Le « ii » double se prononce long.'],
+['Ru cheshah','S’il te plaît','« ch » se dit comme dans « tchèque ».'],
+['Fadilii rush','Merci (à une personne)','À plusieurs personnes, on dit « Fadilii ruk ».'],
+['Fadilii ruk','Merci (à plusieurs)','À une seule personne, on dit « Fadilii rush ».'],
+['Hu nifrii','De rien','La réponse à un merci.'],
+['Charra','Oui','Le « rr » double est appuyé.'],
+['Ats','Non','Le contraire de « Charra ».'],
+['So ledii','Je ne sais pas','« so » sert à la négation.']]},
+{t:'Mots du désert',s:'Films · les mots tirés des répliques',src:'film',c:'#b5562e',w:[
+['so','ne… pas','La négation, placée avant le verbe : « so ledii », je ne sais pas.'],
+['lek','sable','Dans « zaihaash lek » : tu bois du sable.'],
+['ekker','eau','Dans « oma hiila ekker is-thanaha » : nous devons récupérer l’eau de son corps.'],
+['reshma','désert','« is-reshma » veut dire « du désert ».'],
+['fizib','jour','Dans « shaidish fizib » : aujourd’hui est le jour.'],
+['shaidish','aujourd’hui','Il n’y a pas de verbe « être » en chakobsa : « shaidish fizib », aujourd’hui (est le) jour.'],
+['noqchom','sud','« a-noqchom » veut dire « vers le sud ».']]},
+{t:'Répliques des films',s:'Films · phrases dites par les Fremen',src:'film',c:'#8a5a2b',w:[
+['Addaam reshii a-zaanta','Longue vie aux combattants !','Mot à mot : « vit longtemps aux combattants ». Dans le roman, c’était « Ya hya chouhada ».'],
+['Zaihaash lek','Tu es fou','Mot à mot : « tu bois du sable ».'],
+['Shaidish fizib','Aujourd’hui est le jour','Pas de verbe « être » : on juxtapose les deux mots.'],
+['Kaah so is-reshma','Ils ne sont pas du désert','« so » nie, « is- » veut dire « de, depuis ».'],
+['Qithlas-ha','C’est écrit !','Le tiret sépare « s » et « h », pour ne pas lire « sh ».'],
+['So nifriyi jila a-noqchom','Je ne peux pas aller au sud','Le verbe vient en premier, comme toujours en chakobsa.'],
+['Ho jedhii omaiz','Il est trop gros','« dh » se prononce comme le « th » anglais de « this ».'],
+['Oma hiila ekker is-thanaha','Nous devons récupérer l’eau de son corps','« oma » + infinitif exprime l’obligation.']]},
+{t:'Salutations du roman',s:'Roman · le sietch et ses formules',src:'livre',c:'#2f7fd0',w:[
+['Subakh ul kuhar','Tu vas bien ?','La salutation fremen du roman. On y répond « Subakh un nar ».'],
+['Subakh un nar','Je vais bien','La réponse à « Subakh ul kuhar ».'],
+['Sietch','Lieu de rassemblement','Mot à mot : « lieu de rassemblement en temps de danger ». La grotte où vit une tribu.'],
+['Usul','La force à la base du pilier','Le nom de sietch secret donné à Paul.'],
+['Bi-la kaifa','Ainsi soit-il','Mot à mot : « rien de plus n’a besoin d’être expliqué ». L’équivalent d’« amen ».'],
+['Kull wahad','Je suis profondément ému !','Une exclamation de surprise sincère.'],
+['Mu zein wallah','Rien de bon','Formule qui ouvre une malédiction contre un ennemi.']]},
+{t:'Le désert et le ver',s:'Roman · sable, eau et cavaliers',src:'livre',c:'#7b3f2a',w:[
+['Shai-Hulud','Le ver des sables','Le nom fremen des vers géants, vénérés comme des dieux.'],
+['Muad’Dib','Souris-kangourou','La souris du désert, admirée pour sa survie. Le nom fremen de Paul.'],
+['Geyrat','Tout droit !','L’appel du cavalier qui dirige le ver.'],
+['Hal yawm','Enfin ! Maintenant !','Le cri quand le moment est venu.'],
+['Erg','Mer de sable','Une vaste étendue de dunes.'],
+['Bled','Désert plat','Le désert ouvert, sans dunes.'],
+['Qanat','Canal d’irrigation','Canal ouvert qui transporte l’eau à travers le désert.'],
+['Fai','Tribut d’eau','Le principal impôt d’Arrakis, payé en eau.'],
+['Rachag','Stimulant à caféine','Tiré des baies jaunes de l’akarso.']]},
+{t:'Prophétie et combat',s:'Roman · le messie et les guerriers',src:'livre',c:'#4b3a8c',w:[
+['Lisan al-Gaib','La Voix d’Ailleurs','« La voix venue du monde extérieur » : le prophète d’un autre monde.'],
+['Mahdi','Celui qui nous mènera au paradis','Le messie de la légende fremen.'],
+['Sayyadina','Amie de Dieu','Une prêtresse fremen qui n’est pas encore Révérende Mère.'],
+['Ijaz','Prophétie','Un des mots venus de l’arabe dans la religion fremen.'],
+['Zensunni','Secte ancestrale','L’ancienne secte religieuse dont descendent les Fremen.'],
+['Shari-a','Rituel','La part de l’enseignement religieux qui fixe les rites.'],
+['Fedaykin','Commandos de la mort','Un groupe qui a juré de donner sa vie pour réparer une injustice.'],
+['Ya hya chouhada','Longue vie aux combattants !','Le cri de guerre du roman, repris d’un chant de la guerre d’Algérie.'],
+['Ghanima','Butin de guerre','Un souvenir pris au combat.'],
+['Taqwa','Le prix de la liberté','Une chose d’une valeur immense.'],
+['Ibad','Yeux bleu dans le bleu','Les « yeux d’Ibad » : la marque de l’épice dans le regard.']]}
+];
+const W={};U.forEach((u,i)=>u.w.forEach((w,j)=>W[i+':'+j]={id:i+':'+j,u:i,t:w[0],m:w[1],n:w[2]}));
+const NL=4,MAXD=5,REGEN=15*60e3,GOAL=30,KEY='chakobsa1';
+const LAB=['Leçon 1','Leçon 2','Leçon 3','Épreuve du sable'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const $=s=>document.querySelector(s),app=$('#app');
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const DROP='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></svg>';
+const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffd27a"/><g stroke="#ffd27a" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g></svg>';
+const SPICE='<svg viewBox="0 0 24 24"><path fill="#ffb15c" d="M12 2l2.6 6.6L21 9l-5 4.4L17.5 21 12 17.3 6.5 21 8 13.4 3 9l6.4-.4z"/></svg>';
+const WORM='<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 17c3 0 3-5 6-5s3 5 6 5 3-8 6-8"/><circle cx="21" cy="9" r="2" fill="currentColor"/></svg>';
+
+let st={done:U.map(()=>0),str:{},seen:{},xp:0,today:{d:'',xp:0},streak:0,last:'',drops:MAXD,dt:Date.now(),tab:'path',les:null};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(d){let s=d&&d.done?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s&&s.done)st=Object.assign(st,s);while(st.done.length<U.length)st.done.push(0)}
+function regen(){if(st.drops>=MAXD){st.dt=Date.now();return}const n=Math.floor((Date.now()-st.dt)/REGEN);if(n>0){st.drops=Math.min(MAXD,st.drops+n);st.dt+=n*REGEN}}
+const streak=()=>st.last===day()||st.last===day(-1)?st.streak:0;
+const todayXp=()=>st.today.d===day()?st.today.xp:0;
+const unlocked=u=>u===0||st.done[u-1]>=NL;
+const seenIds=()=>Object.keys(st.seen).filter(i=>W[i]);
+
+/* ---------- lesson building ---------- */
+function opts(id,field,pool){const w=W[id],same=pool.filter(x=>x!==id&&W[x][field]!==w[field]);let o=sh(same).slice(0,3);if(o.length<3)o=o.concat(sh(Object.keys(W).filter(x=>x!==id&&!o.includes(x))).slice(0,3-o.length));return sh([id,...o])}
+function mk(t,id,pool){if(t==='mc')return{t,id,o:opts(id,'m',pool)};if(t==='rev')return{t,id,o:opts(id,'t',pool)};return{t,id}}
+function build(u,k){
+  const ids=U[u].w.map((_,j)=>u+':'+j),h=Math.ceil(ids.length/2);
+  const nw=k===0?ids.slice(0,h):k===1?ids.slice(h):[];
+  const pool=k===0?ids.slice(0,h):ids;const ex=[];
+  nw.forEach(id=>ex.push({t:'new',id},mk('mc',id,ids)));
+  const plan=k===0?['pairs','rev','rev','type']:k===1?['pairs','rev','rev','type','type']:k===2?['mc','rev','pairs','type','mc','rev','type','type']:['type','rev','mc','pairs','type','rev','type','mc','type','pairs','type'];
+  let bag=[];plan.forEach(t=>{if(t==='pairs'){ex.push({t,ids:sh(pool).slice(0,4)});return}if(!bag.length)bag=sh(pool);ex.push(mk(t,bag.pop(),ids))});
+  const head=ex.filter(e=>e.t==='new'||nw.includes(e.id)&&e.t==='mc'),rest=sh(ex.filter(e=>!head.includes(e)));
+  const out=[];for(let i=0;i<head.length;i+=2)out.push(head[i],head[i+1]);
+  // interleave: new words first, then shuffled practice
+  return {u,k,ex:out.concat(rest),i:0,ok:0,bad:0,ph:'ask',sel:null,m:[],retry:{}};
+}
+function buildReview(){
+  const ids=seenIds().sort((a,b)=>(st.str[a]||0)-(st.str[b]||0)).slice(0,8);if(ids.length<4)return null;
+  const ex=[];const ts=['mc','rev','type','rev','type','mc','type','rev'];
+  ids.forEach((id,i)=>ex.push(mk(ts[i%ts.length],id,ids)));ex.splice(3,0,{t:'pairs',ids:sh(ids).slice(0,4)});
+  return {u:-1,k:-1,ex,i:0,ok:0,bad:0,ph:'ask',sel:null,m:[],retry:{},rev:true};
+}
+
+/* ---------- answer checking ---------- */
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(.)\1+/g,'$1');
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function judge(e,v){if(e.t==='type'){const a=norm(v),b=norm(W[e.id].t);if(!a)return null;if(a===b)return 2;if(b.length>=5&&lev(a,b)<=1)return 1;return 0}return v===e.id?2:0}
+
+function answer(res){
+  const L=st.les,e=L.ex[L.i];
+  if(res){L.ok++;if(e.id)st.str[e.id]=Math.min(5,(st.str[e.id]||0)+1)}
+  else{L.bad++;if(e.id){st.str[e.id]=Math.max(0,(st.str[e.id]||0)-1);if(!L.retry[L.i]){L.retry[L.i]=1;L.ex.push(e.t==='type'?{t:'type',id:e.id}:mk(e.t,e.id,Object.keys(W).filter(x=>W[x].u===W[e.id].u)))}}if(!L.rev){regen();st.drops=Math.max(0,st.drops-1);if(st.drops===MAXD-1)st.dt=Date.now()}}
+  L.ph=res?'ok':'ko';L.res=res;save();draw();
+}
+function next(){
+  const L=st.les;
+  if(L.ph==='ko'&&!L.rev&&st.drops<=0){L.ph='dry';save();draw();return}
+  L.i++;L.ph='ask';L.sel=null;L.m=[];L.typed='';
+  if(L.i>=L.ex.length)return finish();
+  save();draw();
+}
+function finish(){
+  const L=st.les,acc=Math.round(L.ok/Math.max(1,L.ok+L.bad)*100);
+  let xp=L.rev?10:(L.k===3?20:10);if(!L.bad)xp+=5;
+  st.xp+=xp;if(st.today.d!==day())st.today={d:day(),xp:0};st.today.xp+=xp;
+  if(st.last!==day()){st.streak=st.last===day(-1)?st.streak+1:1;st.last=day()}
+  if(!L.rev&&st.done[L.u]===L.k)st.done[L.u]=L.k+1;
+  if(L.rev){regen();st.drops=Math.min(MAXD,st.drops+1)}
+  L.ex.forEach(e=>{(e.ids||[e.id]).forEach(i=>{if(i)st.seen[i]=1})});
+  st.les={end:true,xp,acc,rev:L.rev,u:L.u,k:L.k};save();draw();
+}
+function start(u,k){regen();if(st.drops<=0){st.les={dryHome:true};draw();return}st.les=u<0?buildReview():build(u,k);if(!st.les)return;save();draw();scrollTo(0,0)}
+
+/* ---------- drawing ---------- */
+function hdr(){
+  const g=Math.min(100,Math.round(todayXp()/GOAL*100));
+  return `<header><svg class="sky" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle cx="640" cy="64" r="34" fill="#fff3d6" opacity=".9"/><circle cx="700" cy="104" r="16" fill="#fff3d6" opacity=".75"/>
+  <path d="M0 200 C120 150 220 170 330 190 S560 150 800 180 V260 H0Z" style="fill:var(--d1)"/>
+  <path d="M0 230 C160 190 300 215 420 228 S650 200 800 222 V260 H0Z" style="fill:var(--d2)"/>
+  <path d="M0 252 C200 236 420 248 800 244 V260 H0Z" style="fill:var(--bg)"/></svg>
+  <div class="wrap"><div><h1>Chakobsa</h1><p>La langue des Fremen, une goutte à la fois.</p></div>
+  <div class="stats"><span class="chip" title="Série de jours">${SUN}${streak()}</span><span class="chip" title="Gouttes d’eau" style="color:#9fd0ff">${DROP}<span style="color:#f6e7c8">${st.drops}</span></span><span class="chip" title="Objectif du jour">${SPICE}<span>${todayXp()}/${GOAL} XP</span><span class="goal"><i style="width:${g}%"></i></span></span></div></div></header>`;
+}
+function home(){
+  regen();
+  const tabs=`<nav class="tabs"><button data-tab="path" aria-pressed="${st.tab==='path'}">Parcours</button><button data-tab="lex" aria-pressed="${st.tab==='lex'}">Lexique</button></nav>`;
+  let body='';
+  if(st.tab==='path'){
+    const offs=[0,-70,-35,40,70,30];
+    let curSet=false;
+    body=U.map((u,i)=>{
+      const op=unlocked(i);
+      const nodes=Array.from({length:NL},(_,k)=>{
+        const done=st.done[i]>k,av=op&&st.done[i]>=k,cur=av&&!done&&!curSet;if(cur)curSet=true;
+        const x=offs[(k+i)%offs.length];
+        return `<button class="node ${done?'done':''} ${!av?'lock':''} ${cur?'cur':''}" style="background:${u.c};translate:${x}px 0" data-go="${i}:${k}" ${av?'':'disabled'} aria-label="${esc(u.t)}, ${LAB[k]}${done?', terminée':''}">${k===3?WORM:k+1}</button><div class="nlab" style="translate:${x}px 0">${LAB[k]}</div>`}).join('');
+      return `<section><div class="unit" style="background:${op?u.c:'#8d8170'}"><div><h2>Unité ${i+1} · ${esc(u.t)}</h2><small>${esc(u.s)} · ${u.w.length} mots</small></div><span class="cnt">${st.done[i]}/${NL}</span></div><div class="nodes">${nodes}</div></section>`}).join('');
+    const nrev=seenIds().length;
+    body=`<div class="side"><button class="primary" data-review ${nrev<4?'disabled':''}>Réviser mes mots faibles</button></div>${nrev<4?'<p class="note">La révision s’ouvre après ta première leçon. Elle ne coûte pas d’eau et t’en rend une goutte.</p>':'<p class="note">La révision ne coûte pas d’eau et t’en rend une goutte.</p>'}`+body;
+  }else{
+    const ids=seenIds();
+    body=`<p class="note">${ids.length} mots appris sur ${Object.keys(W).length}. La barre montre ta maîtrise de chaque mot.</p><input class="search" id="q" placeholder="Chercher un mot ou un sens" aria-label="Chercher dans le lexique" value="${esc(st.q||'')}"><div class="lex" id="lex"></div>`;
+  }
+  app.innerHTML=hdr()+`<main class="wrap">${tabs}${body}<footer class="note">Sources : unités 1 à 3, le chakobsa des films créé par David J. Peterson et Jessie Sams (leur liste « Common Chakobsa Expressions » et les répliques de leurs traductions des films <i>Dune</i>, citées par Wikipédia). Unités 4 à 6, le lexique du roman <i>Dune</i> de Frank Herbert. Les deux versions sont différentes : les Peterson ont refait la langue pour les films. Une goutte d’eau revient toutes les 15 minutes. Progression gardée sur cet appareil.</footer></main>`;
+  if(st.tab==='lex')drawLex();
+}
+function drawLex(){
+  const f=norm(st.q||''),ids=seenIds().filter(i=>!f||norm(W[i].t+W[i].m).includes(f));
+  $('#lex').innerHTML=ids.length?ids.map(i=>{const w=W[i],s=st.str[i]||0;return `<div><b>${esc(w.t)}</b>${esc(w.m)}<br><small>${esc(U[w.u].t)}</small><div class="str">${[1,2,3,4,5].map(n=>`<i class="${s>=n?'on':''}"></i>`).join('')}</div></div>`}).join(''):'<p class="note">Rien pour l’instant. Termine une leçon pour remplir ton lexique.</p>';
+}
+function lesson(){
+  const L=st.les;
+  if(L.dryHome)return dry(true);
+  if(L.end)return endScr();
+  if(L.ph==='dry')return dry(false);
+  const e=L.ex[L.i],pct=Math.round(L.i/L.ex.length*100),fbk=L.ph!=='ask';
+  let q='';
+  if(e.t==='new'){const w=W[e.id];q=`<h3>Nouveau mot</h3><div class="newcard"><span class="tag">${U[w.u].src==='film'?'Chakobsa des films':'Chakobsa du roman'}</span><div class="term">${esc(w.t)}</div><div class="mean">${esc(w.m)}</div><div class="note">${esc(w.n)}</div></div>`}
+  else if(e.t==='mc'||e.t==='rev'){
+    const w=W[e.id],isT=e.t==='rev';
+    q=`<h3>${isT?`Comment dit-on « ${esc(w.m)} » ?`:'Que veut dire ce mot ?'}</h3>${isT?'':`<div class="term" style="margin-bottom:18px">${esc(w.t)}</div>`}<div class="opts">${e.o.map((o,n)=>{let c='';if(fbk){if(o===e.id)c='right';else if(o===L.sel)c='wrong'}return `<button data-o="${o}" class="${c}" aria-pressed="${L.sel===o}" ${fbk?'disabled':''}><span class="k">${n+1}</span><span class="${isT?'t':''}">${esc(isT?W[o].t:W[o].m)}</span></button>`}).join('')}</div>`}
+  else if(e.t==='type'){const w=W[e.id];q=`<h3>Écris en chakobsa : « ${esc(w.m)} »</h3><div class="type"><input id="ty" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse" aria-label="Ta réponse en chakobsa" value="${esc(L.typed||'')}" ${fbk?'disabled':''}></div><p class="note">Les accents, tirets et majuscules ne comptent pas.</p>`}
+  else if(e.t==='pairs'){
+    if(!e.r){e.l=sh(e.ids);e.r=sh(e.ids)}
+    const b=(id,side)=>{const m=L.m.includes(id+side),p=L.sel===id+side;return `<button data-p="${id}${side}" class="${side==='L'?'t':''} ${m?'ok':''} ${L.no===id+side?'no':''}" aria-pressed="${p}" ${m||fbk?'disabled':''}>${esc(side==='L'?W[id].t:W[id].m)}</button>`};
+    q=`<h3>Associe les paires</h3><div class="pairs"><div>${e.l.map(i=>b(i,'L')).join('')}</div><div>${e.r.map(i=>b(i,'R')).join('')}</div></div>`}
+  let foot='';
+  if(e.t==='new')foot=`<div class="foot"><button class="primary" id="go">Continuer</button></div>`;
+  else if(L.ph==='ask')foot=e.t==='pairs'?'':`<div class="foot"><button class="primary" id="chk" ${e.t!=='type'&&!L.sel?'disabled':''}>Vérifier</button></div>`;
+  else{const w=e.id&&W[e.id];const ok=L.ph==='ok';
+    foot=`<div class="foot ${ok?'ok':'ko'}" role="status"><div class="fb">${ok?(L.res===1?'Presque ! Petite faute de frappe.':['Juste !','Bien vu.','Le désert t’écoute.','Exact.'][L.i%4]):'Pas tout à fait.'}${w?`<small><b>${esc(w.t)}</b> : ${esc(w.m)}</small>`:''}</div><button class="primary" id="go">Continuer</button></div>`}
+  app.innerHTML=`<main class="wrap les"><div class="ltop"><button class="x" id="quit" aria-label="Quitter la leçon">✕</button><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span class="drops" title="Gouttes d’eau">${DROP}${L.rev?'∞':st.drops}</span></div><div class="q">${q}</div>${foot}</main>`;
+  const ty=$('#ty');if(ty&&!fbk){ty.focus();ty.oninput=()=>{L.typed=ty.value;save()}}
+  if(fbk||e.t==='new')$('#go')?.focus();
+}
+function dry(home){
+  app.innerHTML=`<main class="wrap"><div class="end"><div style="width:90px;margin:0 auto;color:var(--acc)">${DROP}</div><h2>Ton eau est épuisée</h2><p>${home?'':'La leçon s’arrête ici. '}Une goutte revient toutes les 15 minutes. La révision ne coûte pas d’eau et t’en rend une.</p><div class="side"><button id="home">Retour au parcours</button><button class="primary" data-review ${seenIds().length<4?'disabled':''}>Réviser</button></div></div></main>`;
+}
+function endScr(){
+  const L=st.les,unitDone=!L.rev&&L.k===NL-1;
+  app.innerHTML=`<main class="wrap"><div class="end"><div style="width:110px;margin:0 auto">${L.rev?DROP:SUN}</div><h2>${unitDone?'Unité maîtrisée':L.rev?'Révision terminée':'Leçon terminée'}</h2><p>${unitDone?`Tu as passé l’épreuve de « ${esc(U[L.u].t)} ».`:L.acc===100?'Sans une seule erreur.':'Chaque erreur revient plus tard pour mieux s’ancrer.'}</p>
+  <div class="big"><div><b>+${L.xp}</b>XP</div><div><b>${L.acc}%</b>justes</div><div><b>${streak()}</b>jour${streak()>1?'s':''} de série</div></div><button class="primary" id="home" style="min-width:240px">Continuer</button></div></main>`;
+  $('#home').focus();
+}
+function draw(){if(st.les)lesson();else home()}
+
+/* ---------- events ---------- */
+function check(){
+  const L=st.les,e=L.ex[L.i];if(!L||L.ph!=='ask')return;
+  if(e.t==='type'){const v=$('#ty').value,r=judge(e,v);if(r===null)return;L.typed=v;answer(r)}
+  else if(L.sel)answer(judge(e,L.sel));
+}
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('button,[data-o]');if(!t||t.disabled)return;
+  if(t.dataset.tab){st.tab=t.dataset.tab;save();draw();return}
+  if(t.dataset.go){const[u,k]=t.dataset.go.split(':').map(Number);start(u,k);return}
+  if(t.hasAttribute('data-review')){start(-1);return}
+  if(t.id==='home'){st.les=null;save();draw();return}
+  if(t.id==='quit'){st.les=null;save();draw();return}
+  const L=st.les;if(!L)return;
+  if(t.id==='chk')return check();
+  if(t.id==='go'){if(L.ex[L.i].t==='new'){(st.seen[L.ex[L.i].id]=1);L.i++;L.ph='ask';if(L.i>=L.ex.length)return finish();save();draw()}else next();return}
+  if(t.dataset.o){L.sel=t.dataset.o;draw();return}
+  if(t.dataset.p){
+    const v=t.dataset.p,e=L.ex[L.i];L.no=null;
+    if(!L.sel||L.sel.slice(-1)===v.slice(-1)){L.sel=v;draw();return}
+    if(L.sel.slice(0,-1)===v.slice(0,-1)){L.m.push(L.sel,v);L.sel=null;e.ids.forEach(i=>st.str[i]=st.str[i]||0);
+      if(L.m.length===e.ids.length*2){answer(L.pbad?0:2);if(L.pbad){}return}}
+    else{L.no=v;L.pbad=(L.pbad||0)+1;L.sel=null}
+    draw();
+  }
+});
+app.addEventListener('input',ev=>{if(ev.target.id==='q'){st.q=ev.target.value;drawLex()}});
+addEventListener('keydown',ev=>{
+  const L=st.les;if(!L||L.end||L.dryHome||L.ph==='dry')return;
+  const e=L.ex[L.i];
+  if(ev.key==='Escape'){st.les=null;save();draw();return}
+  if(ev.key==='Enter'){ev.preventDefault();if(L.ph!=='ask'||e.t==='new')$('#go')?.click();else check();return}
+  if(L.ph==='ask'&&(e.t==='mc'||e.t==='rev')&&/^[1-4]$/.test(ev.key)){L.sel=e.o[+ev.key-1];draw()}
+});
+setInterval(()=>{if(!st.les&&st.drops<MAXD){const b=st.drops;regen();if(st.drops!==b){save();draw()}}},30e3);
+
+function boot(d){load(d);if(st.les&&st.les.ex&&st.les.pbad===undefined)st.les.pbad=0;draw()}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
